@@ -2,19 +2,24 @@
 node = "26.13.1"
 "npm:@redocly/cli" = "2.84.0"
 
+[env]
+NPM_CONFIG_UPDATE_NOTIFIER = "false"
+REDOCLY_SUPPRESS_UPDATE_NOTICE = "true"
+
 [tasks.lint]
 description = "Lint OpenAPI-spesifikasjonen"
 run = "redocly lint openapi/openapi.yaml"
 
 [tasks.preview]
-description = "Vis spesifikasjonen lokalt med hot reload (http://localhost:8080)"
-run = "redocly preview --project-dir=openapi --product=redoc"
+description = "Vis spesifikasjonen i Swagger UI: http://localhost:8080/swagger/utkast/ (last siden på nytt etter endring)"
+depends = ["build"]
+run = "docker run --rm --read-only --tmpfs /tmp -p 8080:8080 -v \"$PWD/openapi/openapi.yaml:/usr/share/nginx/html/openapi.yaml:ro\" tilbake-krav-journalpost-docs"
 
 [tasks.build]
 description = "Bygg Docker-imaget"
-run = "docker build -t tilbake-krav-journalpost-docs ."
+run = "docker build -f swagger/Dockerfile -t tilbake-krav-journalpost-docs ."
 
 [tasks.run]
 description = "Kjør imaget lokalt: http://localhost:8080/swagger/utkast/"
 depends = ["build"]
-run = "docker run --rm -p 8080:8080 tilbake-krav-journalpost-docs"
+run = "docker run --rm --read-only --tmpfs /tmp -p 8080:8080 tilbake-krav-journalpost-docs"
