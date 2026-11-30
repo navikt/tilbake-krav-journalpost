@@ -1,0 +1,52 @@
+name: Deploy API-dokumentasjon (utkast)
+
+on:
+  push:
+    branches: [main]
+    paths: [openapi/**, swagger/**, .nais/docs*.yaml, mise.toml, redocly.yaml, .github/workflows/deploy-docs.yaml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5
+      - run: mise run lint
+
+  build:
+    needs: lint
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    outputs:
+      image: ${{ steps.docker.outputs.image }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: nais/docker-build-push@588f76a6f45aeb1e75d5e8417ec6ef6d79b2b39f # v0
+        id: docker
+        with:
+          team: utenlandsadresser
+          dockerfile: swagger/Dockerfile
+          image_suffix: docs
+
+  deploy-dev:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: nais/setup@cc4e4226c3c8e819ded324ecd8608fd905347428 # v1.0.4
+        with:
+          team: utenlandsadresser
+      - run: |
+          nais apply .nais/docs.yaml \
+            --environment dev-gcp \
+            --set spec.image="${{ needs.build.outputs.image }}" \
+            --wait

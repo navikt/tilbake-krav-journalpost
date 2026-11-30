@@ -1,0 +1,29 @@
+apiVersion: nais.io/v1alpha1
+kind: Application
+metadata:
+  name: tilbake-krav-journalpost-docs
+  namespace: utenlandsadresser
+  labels:
+    team: utenlandsadresser
+spec:
+  port: 8080
+  liveness:
+    path: /isalive
+  readiness:
+    path: /isready
+  replicas:
+    min: 1
+    max: 1
+  resources:
+    requests:
+      cpu: 10m
+      memory: 32Mi
+    limits:
+      memory: 64Mi
+  azure:
+    application:
+      enabled: true
+      allowAllUsers: true
+    sidecar:
+      enabled: true
+      autoLogin: true

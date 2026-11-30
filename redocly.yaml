@@ -1,0 +1,5 @@
+extends:
+  - recommended
+rules:
+  # Utkastet viser bare happy path foreløpig.
+  operation-4xx-response: off

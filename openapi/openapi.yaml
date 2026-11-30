@@ -1,0 +1,117 @@
+openapi: 3.1.0
+info:
+  title: tilbake-krav-journalpost (UTKAST)
+  version: 0.1.0-utkast
+  description: |
+    > **UTKAST – kun dokumentasjon.** Ingenting her er implementert.
+    > Spesifikasjonen brukes for å finne ut hva tjenesten skal gjøre.
+    > Kontrakten kan endres uten varsel.
+
+    Koblingstjeneste mellom et tilbakekrevingskrav og journalposten
+    vedtaket ble journalført på.
+
+    1. Pesys gjør vedtak, journalfører og registrerer koblingen.
+    2. Tjenesten tagger journalposten i Joark med «tilbakekreving» og lagrer koblingen.
+    3. Konsumenter slår opp journalposter med kravidentifikator.
+  contact:
+    name: Team utenlandsadresser
+  license:
+    name: MIT
+    identifier: MIT
+servers:
+  - url: https://tilbake-krav-journalpost.intern.dev.nav.no
+    description: dev-gcp (finnes ikke ennå)
+security:
+  - entraId: []
+tags:
+  - name: Kobling
+    description: Kobling mellom tilbakekrevingskrav og journalpost
+paths:
+  /api/v1/koblinger:
+    post:
+      tags: [Kobling]
+      operationId: opprettKobling
+      summary: Koble en journalpost til et krav
+      description: |
+        Kalles av Pesys etter journalføring. Tjenesten tagger journalposten
+        i Joark og lagrer koblingen. Idempotent: samme kobling to ganger gir 200.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OpprettKoblingRequest'
+      responses:
+        '201':
+          description: Kobling opprettet og journalpost tagget
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Kobling'
+        '200':
+          description: Koblingen fantes fra før
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Kobling'
+    get:
+      tags: [Kobling]
+      operationId: hentKoblinger
+      summary: Hent journalposter for et krav
+      parameters:
+        - name: kravtype
+          in: query
+          required: true
+          schema: { $ref: '#/components/schemas/Kravtype' }
+        - name: kravid
+          in: query
+          required: true
+          schema: { type: string, minLength: 1, maxLength: 50 }
+          example: '123456789'
+      responses:
+        '200':
+          description: Koblinger for kravet. Tom liste hvis ingen finnes.
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Kobling' }
+components:
+  securitySchemes:
+    entraId:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Entra ID M2M-token. Kallende app må være pre-autorisert (azp sjekkes).
+  schemas:
+    Kravtype:
+      type: string
+      enum: [VEDTAKSID, SAKSNUMMER]
+      description: |
+        VEDTAKSID = vedtaksid i Oppdrag. SAKSNUMMER = fagsaksnummer i Nav.
+    Kravidentifikator:
+      type: object
+      required: [type, id]
+      properties:
+        type: { $ref: '#/components/schemas/Kravtype' }
+        id:
+          type: string
+          minLength: 1
+          maxLength: 50
+          example: '123456789'
+    OpprettKoblingRequest:
+      type: object
+      required: [kravidentifikator, journalpostId]
+      properties:
+        kravidentifikator: { $ref: '#/components/schemas/Kravidentifikator' }
+        journalpostId:
+          type: string
+          pattern: '^[0-9]+$'
+          example: '453812345'
+    Kobling:
+      type: object
+      required: [kravidentifikator, journalpostId, opprettet]
+      properties:
+        kravidentifikator: { $ref: '#/components/schemas/Kravidentifikator' }
+        journalpostId: { type: string, example: '453812345' }
+        opprettet: { type: string, format: date-time }

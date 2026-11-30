@@ -1,0 +1,20 @@
+[tools]
+node = "26.13.1"
+"npm:@redocly/cli" = "2.84.0"
+
+[tasks.lint]
+description = "Lint OpenAPI-spesifikasjonen"
+run = "redocly lint openapi/openapi.yaml"
+
+[tasks.preview]
+description = "Vis spesifikasjonen lokalt med hot reload (http://localhost:8080)"
+run = "redocly preview --project-dir=openapi --product=redoc"
+
+[tasks.build]
+description = "Bygg Docker-imaget"
+run = "docker build -t tilbake-krav-journalpost-docs ."
+
+[tasks.run]
+description = "Kjør imaget lokalt: http://localhost:8080/swagger/utkast/"
+depends = ["build"]
+run = "docker run --rm -p 8080:8080 tilbake-krav-journalpost-docs"
