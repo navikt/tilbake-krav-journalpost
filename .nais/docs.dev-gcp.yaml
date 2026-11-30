@@ -1,3 +1,3 @@
 spec:
   ingresses:
-    - https://tilbake-krav-journalpost.intern.dev.nav.no/swagger/utkast
+    - https://tilbake-krav-journalpost.ekstern.dev.nav.no/swagger/utkast
