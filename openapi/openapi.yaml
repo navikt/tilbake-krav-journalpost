@@ -110,8 +110,7 @@ components:
           example: '453812345'
     Kobling:
       type: object
-      required: [kravidentifikator, journalpostId, opprettet]
+      required: [kravidentifikator, journalpostId]
       properties:
         kravidentifikator: { $ref: '#/components/schemas/Kravidentifikator' }
         journalpostId: { type: string, example: '453812345' }
-        opprettet: { type: string, format: date-time }
