@@ -45,8 +45,26 @@ paths:
       responses:
         "201":
           description: Koblingen er opprettet
-        "204":
-          description: Koblingen fantes fra før
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Kobling" }
+              example:
+                kravidentifikator:
+                  type: VEDTAKSID
+                  id: 3f2b8c1e-7a4d-4e9b-9c6f-2d1a5e8b7c40
+                journalpostId: 9b1d4f2a-6c3e-4a7b-8e5d-1f0c2b3a4d5e
+                opprettet: "2026-12-01T10:15:30Z"
+        "200":
+          description: Koblingen fantes fra før. `opprettet` er tidspunktet den først ble lagret.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Kobling" }
+              example:
+                kravidentifikator:
+                  type: VEDTAKSID
+                  id: 3f2b8c1e-7a4d-4e9b-9c6f-2d1a5e8b7c40
+                journalpostId: 9b1d4f2a-6c3e-4a7b-8e5d-1f0c2b3a4d5e
+                opprettet: "2026-11-28T08:02:11Z"
         "400":
           description: Ugyldig forespørsel, for eksempel manglende journalpostId
           content:
@@ -76,18 +94,17 @@ paths:
           example: "3f2b8c1e-7a4d-4e9b-9c6f-2d1a5e8b7c40"
       responses:
         "200":
-          description: Journalpost-IDene som er koblet til kravet. Tom liste hvis ingen finnes.
+          description: Journalpostene som er koblet til kravet. Tom liste hvis ingen finnes.
           content:
             application/json:
               schema:
                 type: array
-                items:
-                  type: string
-                  minLength: 1
-                  maxLength: 100
+                items: { $ref: "#/components/schemas/KobletJournalpost" }
               example:
-                - 9b1d4f2a-6c3e-4a7b-8e5d-1f0c2b3a4d5e
-                - c7e8a9b0-1d2e-4f3a-9b4c-5d6e7f8a9b0c
+                - journalpostId: 9b1d4f2a-6c3e-4a7b-8e5d-1f0c2b3a4d5e
+                  opprettet: "2026-11-28T08:02:11Z"
+                - journalpostId: c7e8a9b0-1d2e-4f3a-9b4c-5d6e7f8a9b0c
+                  opprettet: "2026-12-01T10:15:30Z"
         "400":
           description: Ugyldig forespørsel, for eksempel manglende `kravtype` eller `kravid`
           content:
@@ -143,6 +160,27 @@ components:
           minLength: 1
           maxLength: 100
           example: "9b1d4f2a-6c3e-4a7b-8e5d-1f0c2b3a4d5e"
+        opprettet:
+          type: string
+          format: date-time
+          readOnly: true
+          description: Når koblingen ble lagret. Settes av tjenesten og ignoreres i forespørsler.
+          example: "2026-12-01T10:15:30Z"
+    KobletJournalpost:
+      type: object
+      description: En journalpost koblet til et krav
+      required: [journalpostId, opprettet]
+      properties:
+        journalpostId:
+          type: string
+          minLength: 1
+          maxLength: 100
+          example: "9b1d4f2a-6c3e-4a7b-8e5d-1f0c2b3a4d5e"
+        opprettet:
+          type: string
+          format: date-time
+          description: Når koblingen ble lagret
+          example: "2026-12-01T10:15:30Z"
     Problem:
       type: object
       description: Feilmelding etter RFC 9457
