@@ -76,21 +76,18 @@ paths:
           example: "3f2b8c1e-7a4d-4e9b-9c6f-2d1a5e8b7c40"
       responses:
         "200":
-          description: Koblingene til kravet. Tom liste hvis ingen finnes.
+          description: Journalpost-IDene som er koblet til kravet. Tom liste hvis ingen finnes.
           content:
             application/json:
               schema:
                 type: array
-                items: { $ref: "#/components/schemas/Kobling" }
+                items:
+                  type: string
+                  minLength: 1
+                  maxLength: 100
               example:
-                - kravidentifikator:
-                    type: VEDTAKSID
-                    id: 3f2b8c1e-7a4d-4e9b-9c6f-2d1a5e8b7c40
-                  journalpostId: 9b1d4f2a-6c3e-4a7b-8e5d-1f0c2b3a4d5e
-                - kravidentifikator:
-                    type: VEDTAKSID
-                    id: 3f2b8c1e-7a4d-4e9b-9c6f-2d1a5e8b7c40
-                  journalpostId: c7e8a9b0-1d2e-4f3a-9b4c-5d6e7f8a9b0c
+                - 9b1d4f2a-6c3e-4a7b-8e5d-1f0c2b3a4d5e
+                - c7e8a9b0-1d2e-4f3a-9b4c-5d6e7f8a9b0c
         "400":
           description: Ugyldig forespørsel, for eksempel manglende `kravtype` eller `kravid`
           content:
@@ -142,12 +139,10 @@ components:
       properties:
         kravidentifikator: { $ref: "#/components/schemas/Kravidentifikator" }
         journalpostId:
-          {
-            type: string,
-            minLength: 1,
-            maxLength: 100,
-            example: "9b1d4f2a-6c3e-4a7b-8e5d-1f0c2b3a4d5e",
-          }
+          type: string
+          minLength: 1
+          maxLength: 100
+          example: "9b1d4f2a-6c3e-4a7b-8e5d-1f0c2b3a4d5e"
     Problem:
       type: object
       description: Feilmelding etter RFC 9457
