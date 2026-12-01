@@ -4,23 +4,15 @@ info:
   version: 0.1.0-utkast
   description: |
     > **UTKAST – kun dokumentasjon.** Ingenting her er implementert.
-    > Spesifikasjonen brukes for å finne ut hva tjenesten skal gjøre.
-    > Kontrakten kan endres uten varsel.
 
-    Koblingstjeneste mellom et tilbakekrevingskrav og journalposten
-    vedtaket ble journalført på.
-
-    1. Pesys gjør vedtak, journalfører og registrerer koblingen.
-    2. Tjenesten tagger journalposten i Joark med «tilbakekreving» og lagrer koblingen.
-    3. Konsumenter slår opp journalposter med kravidentifikator.
-  contact:
-    name: Team utenlandsadresser
+    Koblingstjeneste mellom tilbakekrevingskrav og journalposter.
+    Et krav kan ha mange journalposter, og en journalpost kan høre til flere krav.
   license:
     name: MIT
     identifier: MIT
 servers:
   - url: https://tilbake-krav-journalpost.intern.dev.nav.no
-    description: dev-gcp (finnes ikke ennå)
+    description: dev-gcp
 security:
   - entraId: []
 tags:
@@ -31,86 +23,160 @@ paths:
     post:
       tags: [Kobling]
       operationId: opprettKobling
-      summary: Koble en journalpost til et krav
+      summary: Koble én eller flere journalposter til et krav
       description: |
-        Kalles av Pesys etter journalføring. Tjenesten tagger journalposten
-        i Joark og lagrer koblingen. Idempotent: samme kobling to ganger gir 200.
+        Tjenesten lagrer én kobling per journalpost. Koblinger som finnes
+        fra før, hoppes over, og de nye lagres.
+        Feiler lagringen, blir ingen av koblingene i forespørselen lagret.
+        Svaret viser hvilke journalposter som ble koblet nå, og hvilke
+        som var koblet til kravet fra før.
+
+        **Planlagt endring:** tjenesten skal også tagge hver journalpost
+        i Joark med «tilbakekreving».
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/OpprettKoblingRequest'
+              $ref: "#/components/schemas/OpprettKoblingRequest"
       responses:
-        '201':
-          description: Kobling opprettet og journalpost tagget
+        "201":
+          description: Minst én ny kobling opprettet
           content:
             application/json:
-              schema:
-                $ref: '#/components/schemas/Kobling'
-        '200':
-          description: Koblingen fantes fra før
+              schema: { $ref: "#/components/schemas/OpprettKoblingResponse" }
+        "200":
+          description: Alle koblingene fantes fra før
           content:
             application/json:
-              schema:
-                $ref: '#/components/schemas/Kobling'
+              schema: { $ref: "#/components/schemas/OpprettKoblingResponse" }
+              example:
+                opprettet: []
+                eksisterte:
+                  - 9b1d4f2a-6c3e-4a7b-8e5d-1f0c2b3a4d5e
+                  - c7e8a9b0-1d2e-4f3a-9b4c-5d6e7f8a9b0c
+        "400":
+          description: Ugyldig forespørsel, for eksempel tom liste med journalposter
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+              example:
+                type: about:blank
+                title: Ugyldig forespørsel
+                status: 400
+                detail: journalpostIder må inneholde minst én journalpost
     get:
       tags: [Kobling]
       operationId: hentKoblinger
-      summary: Hent journalposter for et krav
+      summary: Slå opp koblinger på krav eller journalpost
+      description: |
+        Oppgi enten `kravtype` og `kravid`, eller `journalpostId`.
+        - Med kravidentifikator: alle journalposter koblet til kravet.
+        - Med journalpostId: alle krav journalposten er koblet til.
       parameters:
         - name: kravtype
           in: query
-          required: true
-          schema: { $ref: '#/components/schemas/Kravtype' }
+          required: false
+          schema: { $ref: "#/components/schemas/Kravtype" }
         - name: kravid
           in: query
-          required: true
-          schema: { type: string, minLength: 1, maxLength: 50 }
-          example: '123456789'
+          required: false
+          schema: { type: string, minLength: 1, maxLength: 100 }
+          example: "3f2b8c1e-7a4d-4e9b-9c6f-2d1a5e8b7c40"
+        - name: journalpostId
+          in: query
+          required: false
+          schema: { type: string, minLength: 1, maxLength: 100 }
+          example: "9b1d4f2a-6c3e-4a7b-8e5d-1f0c2b3a4d5e"
       responses:
-        '200':
-          description: Koblinger for kravet. Tom liste hvis ingen finnes.
+        "200":
+          description: Koblinger som passer oppslaget. Tom liste hvis ingen finnes.
           content:
             application/json:
               schema:
                 type: array
-                items: { $ref: '#/components/schemas/Kobling' }
+                items: { $ref: "#/components/schemas/Kobling" }
 components:
   securitySchemes:
     entraId:
       type: http
       scheme: bearer
       bearerFormat: JWT
-      description: Entra ID M2M-token. Kallende app må være pre-autorisert (azp sjekkes).
+      description: |
+        Entra ID-token. Kallende app må være pre-autorisert, og
+        tjenesten sjekker `azp` mot `AZURE_APP_PRE_AUTHORIZED_APPS`.
+        Gjelder både token for appen selv (client credentials) og
+        token på vegne av en saksbehandler (OBO).
   schemas:
     Kravtype:
       type: string
       enum: [VEDTAKSID, SAKSNUMMER]
       description: |
-        VEDTAKSID = vedtaksid i Oppdrag. SAKSNUMMER = fagsaksnummer i Nav.
+        VEDTAKSID = <beskrivelse>. SAKSNUMMER = <beskrivelse>.
     Kravidentifikator:
       type: object
       required: [type, id]
       properties:
-        type: { $ref: '#/components/schemas/Kravtype' }
+        type: { $ref: "#/components/schemas/Kravtype" }
         id:
           type: string
           minLength: 1
-          maxLength: 50
-          example: '123456789'
+          maxLength: 100
+          example: "3f2b8c1e-7a4d-4e9b-9c6f-2d1a5e8b7c40"
     OpprettKoblingRequest:
       type: object
-      required: [kravidentifikator, journalpostId]
+      required: [kravidentifikator, journalpostIder]
       properties:
-        kravidentifikator: { $ref: '#/components/schemas/Kravidentifikator' }
-        journalpostId:
-          type: string
-          pattern: '^[0-9]+$'
-          example: '453812345'
+        kravidentifikator: { $ref: "#/components/schemas/Kravidentifikator" }
+        journalpostIder:
+          type: array
+          description: Minst én journalpost. Tom liste avvises.
+          minItems: 1
+          uniqueItems: true
+          items:
+            type: string
+            minLength: 1
+            maxLength: 100
+          example:
+            [
+              "9b1d4f2a-6c3e-4a7b-8e5d-1f0c2b3a4d5e",
+              "c7e8a9b0-1d2e-4f3a-9b4c-5d6e7f8a9b0c",
+            ]
     Kobling:
       type: object
+      description: |
+        Kobling mellom ett krav og én journalpost. Kombinasjonen av
+        kravidentifikator og journalpostId er unik.
       required: [kravidentifikator, journalpostId]
       properties:
-        kravidentifikator: { $ref: '#/components/schemas/Kravidentifikator' }
-        journalpostId: { type: string, example: '453812345' }
+        kravidentifikator: { $ref: "#/components/schemas/Kravidentifikator" }
+        journalpostId:
+          {
+            type: string,
+            minLength: 1,
+            maxLength: 100,
+            example: "9b1d4f2a-6c3e-4a7b-8e5d-1f0c2b3a4d5e",
+          }
+    OpprettKoblingResponse:
+      type: object
+      required: [opprettet, eksisterte]
+      properties:
+        opprettet:
+          type: array
+          description: Journalposter som ble koblet til kravet i dette kallet
+          items: { type: string }
+          example: ["9b1d4f2a-6c3e-4a7b-8e5d-1f0c2b3a4d5e"]
+        eksisterte:
+          type: array
+          description: Journalposter som var koblet til kravet fra før
+          items: { type: string }
+          example: ["c7e8a9b0-1d2e-4f3a-9b4c-5d6e7f8a9b0c"]
+    Problem:
+      type: object
+      description: Feilmelding etter RFC 9457
+      required: [title, status]
+      properties:
+        type: { type: string, format: uri-reference, default: about:blank }
+        title: { type: string }
+        status: { type: integer }
+        detail: { type: string }
