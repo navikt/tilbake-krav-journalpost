@@ -23,48 +23,32 @@ paths:
     post:
       tags: [Kobling]
       operationId: opprettKobling
-      summary: Koble én eller flere journalposter til et krav
+      summary: Koble en journalpost til et krav
       description: |
-        Tjenesten lagrer én kobling per journalpost. Koblinger som finnes
-        fra før, hoppes over, og de nye lagres.
-        Feiler lagringen, blir ingen av koblingene i forespørselen lagret.
-        Svaret viser hvilke journalposter som ble koblet nå, og hvilke
-        som var koblet til kravet fra før.
+        Tjenesten lagrer koblingen. Finnes koblingen fra før, lagres den
+        ikke på nytt.
 
-        **Planlagt endring:** tjenesten skal også tagge hver journalpost
+        **Planlagt endring:** tjenesten skal også tagge journalposten
         i Joark med «tilbakekreving».
       requestBody:
-        description: Kravet og journalpostene som skal kobles til det
+        description: Kravet og journalposten som skal kobles
         required: true
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/OpprettKoblingRequest"
+              $ref: "#/components/schemas/Kobling"
             example:
               kravidentifikator:
                 type: VEDTAKSID
                 id: 3f2b8c1e-7a4d-4e9b-9c6f-2d1a5e8b7c40
-              journalpostIder:
-                - 9b1d4f2a-6c3e-4a7b-8e5d-1f0c2b3a4d5e
-                - c7e8a9b0-1d2e-4f3a-9b4c-5d6e7f8a9b0c
+              journalpostId: 9b1d4f2a-6c3e-4a7b-8e5d-1f0c2b3a4d5e
       responses:
         "201":
-          description: Minst én ny kobling opprettet
-          content:
-            application/json:
-              schema: { $ref: "#/components/schemas/OpprettKoblingResponse" }
-        "200":
-          description: Alle koblingene fantes fra før
-          content:
-            application/json:
-              schema: { $ref: "#/components/schemas/OpprettKoblingResponse" }
-              example:
-                opprettet: []
-                eksisterte:
-                  - 9b1d4f2a-6c3e-4a7b-8e5d-1f0c2b3a4d5e
-                  - c7e8a9b0-1d2e-4f3a-9b4c-5d6e7f8a9b0c
+          description: Koblingen er opprettet
+        "204":
+          description: Koblingen fantes fra før
         "400":
-          description: Ugyldig forespørsel, for eksempel tom liste med journalposter
+          description: Ugyldig forespørsel, for eksempel manglende journalpostId
           content:
             application/problem+json:
               schema: { $ref: "#/components/schemas/Problem" }
@@ -72,36 +56,27 @@ paths:
                 type: about:blank
                 title: Ugyldig forespørsel
                 status: 400
-                detail: journalpostIder må inneholde minst én journalpost
+                detail: journalpostId mangler
     get:
       tags: [Kobling]
       operationId: hentKoblinger
-      summary: Slå opp koblinger på krav eller journalpost
-      description: |
-        Oppgi enten `kravtype` og `kravid`, eller `journalpostId`.
-        - Med kravidentifikator: alle journalposter koblet til kravet.
-        - Med journalpostId: alle krav journalposten er koblet til.
+      summary: Hent journalposter for et krav
+      description: Alle journalposter som er koblet til kravet.
       parameters:
         - name: kravtype
           in: query
-          description: Typen kravidentifikator. Brukes sammen med `kravid`.
-          required: false
+          description: Typen kravidentifikator
+          required: true
           schema: { $ref: "#/components/schemas/Kravtype" }
         - name: kravid
           in: query
-          description: ID-en til kravet. Brukes sammen med `kravtype`.
-          required: false
+          description: ID-en til kravet
+          required: true
           schema: { type: string, minLength: 1, maxLength: 100 }
           example: "3f2b8c1e-7a4d-4e9b-9c6f-2d1a5e8b7c40"
-        - name: journalpostId
-          in: query
-          description: ID-en til journalposten. Kan ikke kombineres med `kravtype` og `kravid`.
-          required: false
-          schema: { type: string, minLength: 1, maxLength: 100 }
-          example: "9b1d4f2a-6c3e-4a7b-8e5d-1f0c2b3a4d5e"
       responses:
         "200":
-          description: Koblinger som passer oppslaget. Tom liste hvis ingen finnes.
+          description: Koblingene til kravet. Tom liste hvis ingen finnes.
           content:
             application/json:
               schema:
@@ -117,9 +92,7 @@ paths:
                     id: 3f2b8c1e-7a4d-4e9b-9c6f-2d1a5e8b7c40
                   journalpostId: c7e8a9b0-1d2e-4f3a-9b4c-5d6e7f8a9b0c
         "400":
-          description: |
-            Ugyldig kombinasjon av parametre: ingen av dem, både krav og
-            journalpost, eller bare én av `kravtype` og `kravid`.
+          description: Ugyldig forespørsel, for eksempel manglende `kravtype` eller `kravid`
           content:
             application/problem+json:
               schema: { $ref: "#/components/schemas/Problem" }
@@ -127,7 +100,7 @@ paths:
                 type: about:blank
                 title: Ugyldig forespørsel
                 status: 400
-                detail: Oppgi enten kravtype og kravid, eller journalpostId
+                detail: kravid mangler
 components:
   securitySchemes:
     entraId:
@@ -160,26 +133,6 @@ components:
           minLength: 1
           maxLength: 100
           example: "3f2b8c1e-7a4d-4e9b-9c6f-2d1a5e8b7c40"
-    OpprettKoblingRequest:
-      type: object
-      description: Kobler én eller flere journalposter til ett krav
-      required: [kravidentifikator, journalpostIder]
-      properties:
-        kravidentifikator: { $ref: "#/components/schemas/Kravidentifikator" }
-        journalpostIder:
-          type: array
-          description: Minst én journalpost. Tom liste avvises.
-          minItems: 1
-          uniqueItems: true
-          items:
-            type: string
-            minLength: 1
-            maxLength: 100
-          example:
-            [
-              "9b1d4f2a-6c3e-4a7b-8e5d-1f0c2b3a4d5e",
-              "c7e8a9b0-1d2e-4f3a-9b4c-5d6e7f8a9b0c",
-            ]
     Kobling:
       type: object
       description: |
@@ -195,21 +148,6 @@ components:
             maxLength: 100,
             example: "9b1d4f2a-6c3e-4a7b-8e5d-1f0c2b3a4d5e",
           }
-    OpprettKoblingResponse:
-      type: object
-      description: Hvilke journalposter som ble koblet nå, og hvilke som var koblet fra før
-      required: [opprettet, eksisterte]
-      properties:
-        opprettet:
-          type: array
-          description: Journalposter som ble koblet til kravet i dette kallet
-          items: { type: string }
-          example: ["9b1d4f2a-6c3e-4a7b-8e5d-1f0c2b3a4d5e"]
-        eksisterte:
-          type: array
-          description: Journalposter som var koblet til kravet fra før
-          items: { type: string }
-          example: ["c7e8a9b0-1d2e-4f3a-9b4c-5d6e7f8a9b0c"]
     Problem:
       type: object
       description: Feilmelding etter RFC 9457
@@ -218,4 +156,4 @@ components:
         type: { type: string, format: uri-reference, default: about:blank, example: about:blank }
         title: { type: string, example: Ugyldig forespørsel }
         status: { type: integer, example: 400 }
-        detail: { type: string, example: journalpostIder må inneholde minst én journalpost }
+        detail: { type: string, example: journalpostId mangler }
