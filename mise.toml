@@ -1,14 +1,9 @@
 [tools]
-node = "26.13.1"
-"npm:@redocly/cli" = "2.84.0"
-
-[env]
-NPM_CONFIG_UPDATE_NOTIFIER = "false"
-REDOCLY_SUPPRESS_UPDATE_NOTICE = "true"
+vacuum = "0.43.0"
 
 [tasks.lint]
 description = "Lint OpenAPI-spesifikasjonen"
-run = "redocly lint openapi/openapi.yaml"
+run = "vacuum lint --details --no-banner openapi/openapi.yaml"
 
 [tasks.preview]
 description = "Vis spesifikasjonen i Swagger UI: http://localhost:8080/swagger/utkast/ (last siden på nytt etter endring)"

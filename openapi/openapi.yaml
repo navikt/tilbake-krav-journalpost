@@ -34,11 +34,19 @@ paths:
         **Planlagt endring:** tjenesten skal også tagge hver journalpost
         i Joark med «tilbakekreving».
       requestBody:
+        description: Kravet og journalpostene som skal kobles til det
         required: true
         content:
           application/json:
             schema:
               $ref: "#/components/schemas/OpprettKoblingRequest"
+            example:
+              kravidentifikator:
+                type: VEDTAKSID
+                id: 3f2b8c1e-7a4d-4e9b-9c6f-2d1a5e8b7c40
+              journalpostIder:
+                - 9b1d4f2a-6c3e-4a7b-8e5d-1f0c2b3a4d5e
+                - c7e8a9b0-1d2e-4f3a-9b4c-5d6e7f8a9b0c
       responses:
         "201":
           description: Minst én ny kobling opprettet
@@ -76,15 +84,18 @@ paths:
       parameters:
         - name: kravtype
           in: query
+          description: Typen kravidentifikator. Brukes sammen med `kravid`.
           required: false
           schema: { $ref: "#/components/schemas/Kravtype" }
         - name: kravid
           in: query
+          description: ID-en til kravet. Brukes sammen med `kravtype`.
           required: false
           schema: { type: string, minLength: 1, maxLength: 100 }
           example: "3f2b8c1e-7a4d-4e9b-9c6f-2d1a5e8b7c40"
         - name: journalpostId
           in: query
+          description: ID-en til journalposten. Kan ikke kombineres med `kravtype` og `kravid`.
           required: false
           schema: { type: string, minLength: 1, maxLength: 100 }
           example: "9b1d4f2a-6c3e-4a7b-8e5d-1f0c2b3a4d5e"
@@ -96,6 +107,15 @@ paths:
               schema:
                 type: array
                 items: { $ref: "#/components/schemas/Kobling" }
+              example:
+                - kravidentifikator:
+                    type: VEDTAKSID
+                    id: 3f2b8c1e-7a4d-4e9b-9c6f-2d1a5e8b7c40
+                  journalpostId: 9b1d4f2a-6c3e-4a7b-8e5d-1f0c2b3a4d5e
+                - kravidentifikator:
+                    type: VEDTAKSID
+                    id: 3f2b8c1e-7a4d-4e9b-9c6f-2d1a5e8b7c40
+                  journalpostId: c7e8a9b0-1d2e-4f3a-9b4c-5d6e7f8a9b0c
         "400":
           description: |
             Ugyldig kombinasjon av parametre: ingen av dem, både krav og
@@ -123,10 +143,15 @@ components:
     Kravtype:
       type: string
       enum: [VEDTAKSID, SAKSNUMMER]
+      example: VEDTAKSID
       description: |
         VEDTAKSID = <beskrivelse>. SAKSNUMMER = <beskrivelse>.
     Kravidentifikator:
       type: object
+      description: Identifiserer et krav med type og ID
+      example:
+        type: VEDTAKSID
+        id: 3f2b8c1e-7a4d-4e9b-9c6f-2d1a5e8b7c40
       required: [type, id]
       properties:
         type: { $ref: "#/components/schemas/Kravtype" }
@@ -137,6 +162,7 @@ components:
           example: "3f2b8c1e-7a4d-4e9b-9c6f-2d1a5e8b7c40"
     OpprettKoblingRequest:
       type: object
+      description: Kobler én eller flere journalposter til ett krav
       required: [kravidentifikator, journalpostIder]
       properties:
         kravidentifikator: { $ref: "#/components/schemas/Kravidentifikator" }
@@ -171,6 +197,7 @@ components:
           }
     OpprettKoblingResponse:
       type: object
+      description: Hvilke journalposter som ble koblet nå, og hvilke som var koblet fra før
       required: [opprettet, eksisterte]
       properties:
         opprettet:
@@ -188,7 +215,7 @@ components:
       description: Feilmelding etter RFC 9457
       required: [title, status]
       properties:
-        type: { type: string, format: uri-reference, default: about:blank }
-        title: { type: string }
-        status: { type: integer }
-        detail: { type: string }
+        type: { type: string, format: uri-reference, default: about:blank, example: about:blank }
+        title: { type: string, example: Ugyldig forespørsel }
+        status: { type: integer, example: 400 }
+        detail: { type: string, example: journalpostIder må inneholde minst én journalpost }

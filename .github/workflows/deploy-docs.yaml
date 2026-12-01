@@ -3,7 +3,7 @@ name: Deploy API-dokumentasjon (utkast)
 on:
   push:
     branches: [main]
-    paths: [openapi/**, swagger/**, .nais/docs*.yaml, mise.toml, redocly.yaml, .github/workflows/deploy-docs.yaml]
+    paths: [openapi/**, swagger/**, .nais/docs*.yaml, mise.toml, .github/workflows/deploy-docs.yaml]
   workflow_dispatch:
 
 permissions:
