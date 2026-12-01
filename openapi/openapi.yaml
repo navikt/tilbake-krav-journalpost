@@ -96,6 +96,18 @@ paths:
               schema:
                 type: array
                 items: { $ref: "#/components/schemas/Kobling" }
+        "400":
+          description: |
+            Ugyldig kombinasjon av parametre: ingen av dem, både krav og
+            journalpost, eller bare én av `kravtype` og `kravid`.
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+              example:
+                type: about:blank
+                title: Ugyldig forespørsel
+                status: 400
+                detail: Oppgi enten kravtype og kravid, eller journalpostId
 components:
   securitySchemes:
     entraId:
