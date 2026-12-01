@@ -6,6 +6,17 @@
   <link rel="stylesheet" href="swagger-ui.css">
   <style>
     .utkast { background:#ffecb3; padding:12px; font:600 16px sans-serif; text-align:center; }
+    /* Swagger UI bruker fet monospace i kodeeksempler. Tynnere og luftigere er lettere å lese. */
+    .swagger-ui .microlight,
+    .swagger-ui .microlight code,
+    .swagger-ui pre,
+    .swagger-ui pre code {
+      font-family: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace !important;
+      font-weight: 400 !important;
+      font-size: 13px !important;
+      line-height: 1.5 !important;
+      letter-spacing: 0.02em;
+    }
   </style>
 </head>
 <body>
