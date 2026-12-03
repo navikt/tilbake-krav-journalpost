@@ -38,9 +38,7 @@ paths:
             schema:
               $ref: "#/components/schemas/Kobling"
             example:
-              kravidentifikator:
-                type: VEDTAKSID
-                id: 3f2b8c1e-7a4d-4e9b-9c6f-2d1a5e8b7c40
+              kravidentifikator: 3f2b8c1e-7a4d-4e9b-9c6f-2d1a5e8b7c40
               journalpostId: 9b1d4f2a-6c3e-4a7b-8e5d-1f0c2b3a4d5e
       responses:
         "201":
@@ -49,9 +47,7 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/Kobling" }
               example:
-                kravidentifikator:
-                  type: VEDTAKSID
-                  id: 3f2b8c1e-7a4d-4e9b-9c6f-2d1a5e8b7c40
+                kravidentifikator: 3f2b8c1e-7a4d-4e9b-9c6f-2d1a5e8b7c40
                 journalpostId: 9b1d4f2a-6c3e-4a7b-8e5d-1f0c2b3a4d5e
                 opprettet: "2026-12-01T10:15:30Z"
         "200":
@@ -60,9 +56,7 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/Kobling" }
               example:
-                kravidentifikator:
-                  type: VEDTAKSID
-                  id: 3f2b8c1e-7a4d-4e9b-9c6f-2d1a5e8b7c40
+                kravidentifikator: 3f2b8c1e-7a4d-4e9b-9c6f-2d1a5e8b7c40
                 journalpostId: 9b1d4f2a-6c3e-4a7b-8e5d-1f0c2b3a4d5e
                 opprettet: "2026-11-28T08:02:11Z"
         "400":
@@ -81,14 +75,9 @@ paths:
       summary: Hent journalposter for et krav
       description: Alle journalposter som er koblet til kravet.
       parameters:
-        - name: kravtype
+        - name: kravidentifikator
           in: query
-          description: Typen kravidentifikator
-          required: true
-          schema: { $ref: "#/components/schemas/Kravtype" }
-        - name: kravid
-          in: query
-          description: ID-en til kravet
+          description: Kravidentifikatoren til kravet
           required: true
           schema: { type: string, minLength: 1, maxLength: 100 }
           example: "3f2b8c1e-7a4d-4e9b-9c6f-2d1a5e8b7c40"
@@ -106,7 +95,7 @@ paths:
                 - journalpostId: c7e8a9b0-1d2e-4f3a-9b4c-5d6e7f8a9b0c
                   opprettet: "2026-12-01T10:15:30Z"
         "400":
-          description: Ugyldig forespørsel, for eksempel manglende `kravtype` eller `kravid`
+          description: Ugyldig forespørsel, for eksempel manglende `kravidentifikator`
           content:
             application/problem+json:
               schema: { $ref: "#/components/schemas/Problem" }
@@ -114,7 +103,7 @@ paths:
                 type: about:blank
                 title: Ugyldig forespørsel
                 status: 400
-                detail: kravid mangler
+                detail: kravidentifikator mangler
 components:
   securitySchemes:
     entraId:
@@ -127,26 +116,6 @@ components:
         Gjelder både token for appen selv (client credentials) og
         token på vegne av en saksbehandler (OBO).
   schemas:
-    Kravtype:
-      type: string
-      enum: [VEDTAKSID, SAKSNUMMER]
-      example: VEDTAKSID
-      description: |
-        VEDTAKSID = <beskrivelse>. SAKSNUMMER = <beskrivelse>.
-    Kravidentifikator:
-      type: object
-      description: Identifiserer et krav med type og ID
-      example:
-        type: VEDTAKSID
-        id: 3f2b8c1e-7a4d-4e9b-9c6f-2d1a5e8b7c40
-      required: [type, id]
-      properties:
-        type: { $ref: "#/components/schemas/Kravtype" }
-        id:
-          type: string
-          minLength: 1
-          maxLength: 100
-          example: "3f2b8c1e-7a4d-4e9b-9c6f-2d1a5e8b7c40"
     Kobling:
       type: object
       description: |
@@ -154,7 +123,11 @@ components:
         kravidentifikator og journalpostId er unik.
       required: [kravidentifikator, journalpostId]
       properties:
-        kravidentifikator: { $ref: "#/components/schemas/Kravidentifikator" }
+        kravidentifikator:
+          type: string
+          minLength: 1
+          maxLength: 100
+          example: "3f2b8c1e-7a4d-4e9b-9c6f-2d1a5e8b7c40"
         journalpostId:
           type: string
           minLength: 1
