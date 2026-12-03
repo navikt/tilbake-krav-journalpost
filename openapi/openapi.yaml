@@ -38,7 +38,7 @@ paths:
             schema:
               $ref: "#/components/schemas/Kobling"
             example:
-              kravidentifikator: 3f2b8c1e-7a4d-4e9b-9c6f-2d1a5e8b7c40
+              kravId: 3f2b8c1e-7a4d-4e9b-9c6f-2d1a5e8b7c40
               journalpostId: 9b1d4f2a-6c3e-4a7b-8e5d-1f0c2b3a4d5e
       responses:
         "201":
@@ -47,7 +47,7 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/Kobling" }
               example:
-                kravidentifikator: 3f2b8c1e-7a4d-4e9b-9c6f-2d1a5e8b7c40
+                kravId: 3f2b8c1e-7a4d-4e9b-9c6f-2d1a5e8b7c40
                 journalpostId: 9b1d4f2a-6c3e-4a7b-8e5d-1f0c2b3a4d5e
                 opprettet: "2026-12-01T10:15:30Z"
         "200":
@@ -56,7 +56,7 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/Kobling" }
               example:
-                kravidentifikator: 3f2b8c1e-7a4d-4e9b-9c6f-2d1a5e8b7c40
+                kravId: 3f2b8c1e-7a4d-4e9b-9c6f-2d1a5e8b7c40
                 journalpostId: 9b1d4f2a-6c3e-4a7b-8e5d-1f0c2b3a4d5e
                 opprettet: "2026-11-28T08:02:11Z"
         "400":
@@ -75,9 +75,9 @@ paths:
       summary: Hent journalposter for et krav
       description: Alle journalposter som er koblet til kravet.
       parameters:
-        - name: kravidentifikator
+        - name: kravId
           in: query
-          description: Kravidentifikatoren til kravet
+          description: ID-en til kravet
           required: true
           schema: { type: string, minLength: 1, maxLength: 100 }
           example: "3f2b8c1e-7a4d-4e9b-9c6f-2d1a5e8b7c40"
@@ -95,7 +95,7 @@ paths:
                 - journalpostId: c7e8a9b0-1d2e-4f3a-9b4c-5d6e7f8a9b0c
                   opprettet: "2026-12-01T10:15:30Z"
         "400":
-          description: Ugyldig forespørsel, for eksempel manglende `kravidentifikator`
+          description: Ugyldig forespørsel, for eksempel manglende `kravId`
           content:
             application/problem+json:
               schema: { $ref: "#/components/schemas/Problem" }
@@ -103,7 +103,7 @@ paths:
                 type: about:blank
                 title: Ugyldig forespørsel
                 status: 400
-                detail: kravidentifikator mangler
+                detail: kravId mangler
 components:
   securitySchemes:
     entraId:
@@ -120,10 +120,10 @@ components:
       type: object
       description: |
         Kobling mellom ett krav og én journalpost. Kombinasjonen av
-        kravidentifikator og journalpostId er unik.
-      required: [kravidentifikator, journalpostId]
+        kravId og journalpostId er unik.
+      required: [kravId, journalpostId]
       properties:
-        kravidentifikator:
+        kravId:
           type: string
           minLength: 1
           maxLength: 100

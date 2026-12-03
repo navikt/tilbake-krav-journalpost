@@ -41,7 +41,7 @@ mise.toml                   # tool versions and tasks
 
 ### Planned data model
 
-One PostgreSQL table, `kobling`, primary key `(kravidentifikator, journalpost_id)`. The API looks up by claim only, so no extra index is needed. Keep the spec consistent with this model.
+One PostgreSQL table, `kobling`, primary key `(krav_id, journalpost_id)`. The API looks up by claim only, so no extra index is needed. Keep the spec consistent with this model.
 
 ### Nais and Docker
 
