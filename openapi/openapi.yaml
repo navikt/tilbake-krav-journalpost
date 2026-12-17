@@ -1,6 +1,6 @@
 openapi: 3.1.0
 info:
-  title: tilbake-krav-journalpost (UTKAST)
+  title: innkreving-journalpost (UTKAST)
   version: 0.1.0-utkast
   description: |
     > **UTKAST – kun dokumentasjon.** Ingenting her er implementert.
@@ -19,7 +19,7 @@ tags:
   - name: Kobling
     description: Kobling mellom tilbakekrevingskrav og journalpost
 paths:
-  /api/v1/koblinger:
+  /api/v1/kobling:
     post:
       tags: [Kobling]
       operationId: opprettKobling
@@ -159,7 +159,13 @@ components:
       description: Feilmelding etter RFC 9457
       required: [title, status]
       properties:
-        type: { type: string, format: uri-reference, default: about:blank, example: about:blank }
+        type:
+          {
+            type: string,
+            format: uri-reference,
+            default: about:blank,
+            example: about:blank,
+          }
         title: { type: string, example: Ugyldig forespørsel }
         status: { type: integer, example: 400 }
         detail: { type: string, example: journalpostId mangler }
