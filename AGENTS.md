@@ -33,8 +33,8 @@ mise.toml                   # tool versions and tasks
 - Write descriptions in Norwegian (bokmål).
 - No questions or open issues in the spec. The team raises those elsewhere.
 - Do not describe who calls the API or when. There may be several clients.
-- IDs have no format constraints: `minLength: 1`, `maxLength: 100`.
-- Examples use synthetic UUIDs. Never real fødselsnummer, saksnummer or other personal data: the Swagger page is public.
+- `kravId`: letters and digits only, max 40 chars. `journalpostId`: digits only, sent as a string, max 20 chars.
+- Examples use synthetic IDs in the real formats. Never real fødselsnummer, saksnummer or other personal data: the Swagger page is public.
 - Errors use RFC 9457 (`application/problem+json`, `Problem` schema).
 - Planned changes go in the operation description under `**Planlagt endring:**`.
 - Auth is Entra ID (`entraId` bearer scheme).
